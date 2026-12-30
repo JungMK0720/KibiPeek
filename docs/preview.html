@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>KibiPeek · 화면 시안</title>
+<style>
+*{box-sizing:border-box}
+:root{--page:#eff3f6;--ink:#142334;--label:#52677b;--line:#cbd6e0;--button:white;--dot:#d8e0e8;--panel:#142334;--primary:#f5f8ff;--secondary:#b9c8d8;--divider:#36485a;--cpu:#89baff;--ram:#63e4c0;--warn:#ffcf87}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.55 "Segoe UI","Malgun Gothic",sans-serif;word-break:keep-all;font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button:focus-visible{outline:3px solid #328cff;outline-offset:4px}
+main{max-width:920px;margin:auto;padding:clamp(20px,6vw,64px) 22px}
+header,.row,nav,.brand,.metrics,.bar,.stat{display:flex;align-items:center}
+header,.row,.bar,.stat{justify-content:space-between}
+.brand{gap:10px;font-size:20px;letter-spacing:-.5px}
+small,.note{color:var(--label);font-size:13px}
+h1{font-size:clamp(24px,4vw,36px);line-height:1.3;letter-spacing:-1.3px;margin:36px 0 8px}
+p{margin:0 0 20px;color:var(--label)}
+nav{gap:5px;flex-wrap:wrap;margin:20px 0}
+nav button{padding:7px 15px;border:1px solid transparent;border-radius:21px;font-size:14px;font-weight:600}
+nav [aria-pressed=true]{background:var(--ink);color:var(--page)}
+nav button:hover{border-color:var(--label)}
+.stage{min-height:488px;display:grid;place-items:center;padding:22px 12px;background:radial-gradient(circle,var(--dot) 1px,transparent 1.3px) 0 0/20px 20px;border:1px solid var(--line);border-radius:22px}
+.monitor{width:min(100%,354px);color:var(--primary);background:var(--panel);border:1px solid var(--divider);box-shadow:0 14px 30px #0b213820;border-radius:16px;overflow:hidden}
+.monitor:has([aria-expanded=false]){max-width:238px;border-radius:11px}
+.bar{width:100%;padding:12px 19px;gap:9px;font-size:13px}
+.bar[aria-expanded=false]{padding:7px 12px}
+.bar:hover{background:#ffffff09}
+.bar:focus-visible{outline-offset:-4px}
+.bar[aria-expanded=true] svg{transform:rotate(180deg)}
+.bar span{display:flex;align-items:center;gap:8px;font-weight:600}
+.bar strong{font-size:17px;color:var(--primary);min-width:3.2em;text-align:right}
+.blue{color:var(--cpu)}.green{color:var(--ram)}
+#details{padding:0 19px 15px}
+.status{font-weight:600;color:var(--warn);font-size:14px;margin:3px 0 10px}
+.status.ok{color:var(--ram)}
+.metrics{gap:18px}
+figure{margin:0;width:50%;min-width:0}
+figure svg{display:block;width:100%;height:70px;background:linear-gradient(var(--divider) 1px,transparent 1px) 0 0/100% 50%;border-bottom:1px solid var(--divider)}
+figcaption,.minor{font-size:12px;color:var(--secondary)}
+figcaption{margin:5px 0 14px}
+.stat{font-size:14px;gap:10px;flex-wrap:wrap;margin:5px 0}
+.stat span{color:var(--secondary)}
+.stat b{font-weight:600}
+hr{border:none;height:1px;background:var(--divider);margin:14px 0 10px}
+#refresh{font-size:12px;color:var(--cpu);padding:4px}
+#processes{margin:6px 0}
+#processes .stat span{color:var(--primary)}
+footer{display:flex;justify-content:space-between;gap:16px;margin-top:14px;flex-wrap:wrap}
+a{color:inherit;text-underline-offset:4px}
+@media(prefers-color-scheme:dark){:root{--page:#0c141f;--ink:#e7edf7;--label:#a5b5cc;--line:#27394b;--dot:#223447}}
+@media(max-width:450px){main{padding:20px 12px}.stage{padding:14px 7px}#details{padding:0 12px 14px}.bar{padding:9px 12px}nav button{padding:6px 10px}header small{font-size:11px}.brand{font-size:18px}.stat{font-size:13px}.minor{font-size:11px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div class="brand"><svg width="27" height="27" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="8" fill="#142334"/><rect x="7" y="10" width="5" height="12" rx="2" fill="#89baff"/><rect x="16" y="5" width="5" height="17" rx="2" fill="#63e4c0"/></svg><b>KibiPeek</b></div>
+ <small>Windows 11 · 기획 시안</small>
+</header>
+<h1>지금, 작업을 하나 더 시작해도 될까?</h1>
+<p>상황을 바꾸고 CPU와 RAM 숫자를 눌러 보세요. 모든 수치는 예시이며 이 페이지는 PC 정보를 읽지 않습니다.</p>
+<nav aria-label="예시 상황">
+ <button aria-pressed="false">평상시</button>
+ <button aria-pressed="false">빌드 중</button>
+ <button aria-pressed="true">메모리 부족</button>
+</nav>
+<section class="stage" aria-label="예상 화면">
+ <article class="monitor">
+  <button class="bar" aria-expanded="true" aria-controls="details" id="toggle">
+   <span class="blue">CPU <strong id="cpu">72%</strong></span>
+   <span class="green">RAM <strong id="ram">94%</strong></span>
+   <svg width="15" height="9" viewBox="0 0 16 10" aria-hidden="true"><path d="m2 2 6 6 6-6" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>
+  </button>
+  <div id="details">
+   <div role="status" class="status" id="status"></div>
+   <div class="metrics">
+    <figure><svg viewBox="0 0 150 64" preserveAspectRatio="none" aria-hidden="true"><polyline id="cLine" stroke="var(--cpu)" stroke-width="2" stroke-linejoin="round" fill="none"/></svg><figcaption id="cPeak"></figcaption></figure>
+    <figure><svg viewBox="0 0 150 64" preserveAspectRatio="none" aria-hidden="true"><polyline id="mLine" stroke="var(--ram)" stroke-width="2" stroke-linejoin="round" fill="none"/></svg><figcaption id="mPeak"></figcaption></figure>
+   </div>
+   <div class="stat"><span>사용 RAM</span><b id="used"></b></div>
+   <div class="stat"><span>가용 RAM</span><b id="free"></b></div>
+   <div class="stat"><span>커밋 여유</span><b id="commit"></b></div>
+   <hr>
+   <div class="row"><span class="minor">작업 집합 상위 3개 · <time id="stamp"></time></span><button id="refresh">새로고침</button></div>
+   <div id="processes" aria-live="polite"></div>
+   <div class="minor">조회 시점의 순위입니다. 공유 메모리가 겹칠 수 있습니다.</div>
+  </div>
+ </article>
+</section>
+<footer class="note"><span>숫자 클릭 · 상세 보기 전환 &nbsp; / &nbsp; Esc · 접기</span><a href="PLAN.ko.md">기획안 보기</a></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id)
+const cases=[
+ {cpu:12,ram:43,commit:13.2,caption:"여유 있음",names:["editor","browser","player"],sizes:[896,614,360]},
+ {cpu:96,ram:76,commit:5.4,caption:"CPU 높음",names:["build","editor","browser"],sizes:[2048,1640,765]},
+ {cpu:72,ram:94,commit:1.8,caption:"메모리 주의",names:["editor","render","build"],sizes:[2480,1926,824]}
+]
+let selected=2, refreshes=0
+function chart(kind, end, base, span, phase){
+ const points=Array.from({length:60},(_,i)=>{
+  const ramp=Math.min(1,i/47)
+  const wave=(Math.sin(i*.38+phase)+Math.sin(i*1.7+phase)*.65)*span
+  const v=(kind==="m"||i<54)?base+(end-base)*ramp+wave:end
+  return i===59?end:Math.round(Math.min(100,Math.max(1,v)))
+ })
+ $(kind+"Line").setAttribute("points",points.map((y,i)=>i*150/59+","+(63-y*.62)).join(" "))
+ $(kind+"Peak").textContent=(kind==="c"?"CPU":"RAM")+" · 60초 최고 "+Math.max(...points)+"%"
+}
+function snapshot(){
+ const mode=cases[selected]
+ const tick=6+refreshes*3
+ $("stamp").textContent="14:"+String(32+Math.floor(tick/60)%28).padStart(2,"0")+":"+String(tick%60).padStart(2,"0")
+ $("processes").replaceChildren(...mode.names.map((name,i)=>{
+  const row=document.createElement("div"),proc=document.createElement("span"),size=document.createElement("b")
+  row.className="stat"
+  proc.textContent=name+".exe"
+  size.textContent=(mode.sizes[i]+[0,1,-1,2][refreshes%4]*(18-i*5)).toLocaleString("en-US")+" MiB"
+  row.append(proc,size)
+  return row
+ }))
+}
+function show(i){
+ selected=i
+ refreshes=0
+ const m=cases[i]
+ document.querySelectorAll("nav button").forEach((b,j)=>b.setAttribute("aria-pressed",String(j===i)))
+ $("cpu").textContent=m.cpu+"%"
+ $("ram").textContent=m.ram+"%"
+ $("status").textContent=m.caption
+ $("status").classList.toggle("ok",i===0)
+ $("used").textContent=(m.ram*.16).toFixed(2)+" / 16 GiB"
+ $("free").textContent=(16-m.ram*.16).toFixed(2)+" GiB"
+ $("commit").textContent=m.commit.toFixed(2)+" GiB"
+ chart("c",m.cpu,10+i*8,i===0?5:15,i)
+ chart("m",m.ram,40+i*8,1.4,i)
+ snapshot()
+}
+function expand(on){
+ $("details").hidden=!on
+ $("toggle").setAttribute("aria-expanded",String(on))
+ $("toggle").title=on?"상세 닫기":"최근 60초 보기"
+ if(on){refreshes++;snapshot()}
+}
+document.querySelectorAll("nav button").forEach((b,i)=>b.onclick=()=>show(i))
+$("toggle").onclick=()=>expand($("details").hidden)
+$("refresh").onclick=()=>{refreshes++;snapshot()}
+document.onkeydown=e=>{if(e.key==="Escape"&&!$("details").hidden){expand(false);$("toggle").focus()}}
+show(2)
+</script>
+</body>
+</html>
